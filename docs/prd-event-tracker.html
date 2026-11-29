@@ -1,0 +1,482 @@
+<title>Event Tracker SMS — PRD</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column (doc) that widens for wireframe frames; wireframes sit on a cool "drafting table" fill */
+:root {
+  --bg: #F4F6F9; --surface: #FFFFFF; --ink: #16202E; --muted: #5A6678; --line: #DCE1E8;
+  --accent: #B9770E; --accent-ink: #8A5708; --accent-soft: #FBF0DC;
+  --ok: #2E8B57; --ok-soft: #E3F3EA; --warn: #B07A00; --warn-soft: #FFF4D6;
+  --bad: #C2410C; --bad-soft: #FDE8DF; --info: #2F5DA8; --info-soft: #E5EDFA;
+  --wf: #EAEEF3; --wf-2: #D7DEE7;
+  --f-display: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0F141B; --surface: #161D27; --ink: #E6EBF2; --muted: #98A3B3; --line: #2A3443;
+  --accent: #E0A646; --accent-ink: #F1C77E; --accent-soft: #2B2314;
+  --ok: #4CB97A; --ok-soft: #15291E; --warn: #E1B23A; --warn-soft: #2B2410; --bad: #F07A4A; --bad-soft: #2E1A12;
+  --info: #7EA6EA; --info-soft: #172338; --wf: #1B2330; --wf-2: #283244; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0F141B; --surface: #161D27; --ink: #E6EBF2; --muted: #98A3B3; --line: #2A3443;
+  --accent: #E0A646; --accent-ink: #F1C77E; --accent-soft: #2B2314;
+  --ok: #4CB97A; --ok-soft: #15291E; --warn: #E1B23A; --warn-soft: #2B2410; --bad: #F07A4A; --bad-soft: #2E1A12;
+  --info: #7EA6EA; --info-soft: #172338; --wf: #1B2330; --wf-2: #283244; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px; }
+.wrap { max-width: 1040px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--f-display); line-height: 1.2; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(1.9rem, 1.3rem + 2.4vw, 2.8rem); font-weight: 800; letter-spacing: -0.02em; }
+h2 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.01em; }
+h3 { font-size: 1.05rem; font-weight: 700; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font-family: var(--f-mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-ink); }
+.muted { color: var(--muted); }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+code { font-family: var(--f-mono); font-size: .85em; background: var(--wf); padding: 1px 5px; border-radius: 4px; }
+
+header.doc { padding-block: 48px 28px; display: grid; gap: 14px; border-bottom: 1px solid var(--line); }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: .85rem; color: var(--muted); }
+.meta b { color: var(--ink); font-weight: 600; }
+nav.toc { display: flex; flex-wrap: wrap; gap: 8px; padding-block: 18px; }
+nav.toc a { font-size: .82rem; color: var(--ink); text-decoration: none; border: 1px solid var(--line); background: var(--surface); padding: 5px 11px; border-radius: 999px; }
+nav.toc a:hover, nav.toc a:focus-visible { border-color: var(--accent); color: var(--accent-ink); outline: none; }
+
+section { padding-block: 36px 8px; display: grid; gap: 16px; scroll-margin-top: 16px; }
+section > header { display: grid; gap: 6px; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.cols > * { min-width: 0; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: grid; gap: 8px; align-content: start; }
+.panel ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.callout { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 12px 16px; border-radius: 0 8px 8px 0; display: grid; gap: 4px; }
+.assume { font-size: .78rem; font-family: var(--f-mono); color: var(--warn); background: var(--warn-soft); padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .86rem; }
+th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { font-family: var(--f-mono); font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 500; white-space: nowrap; background: var(--wf); }
+tr:last-child td { border-bottom: 0; }
+td.c, th.c { text-align: center; }
+.y { color: var(--ok); font-weight: 700; } .p { color: var(--warn); font-weight: 700; } .n { color: var(--muted); }
+
+.flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.flow .step { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: .85rem; display: grid; }
+.flow .step small { color: var(--muted); font-size: .74rem; }
+.flow .arrow { color: var(--muted); font-family: var(--f-mono); }
+.lifecycle { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface); }
+.lifecycle > div { padding: 16px 18px; display: grid; gap: 6px; border-right: 1px solid var(--line); min-width: 0; }
+.lifecycle > div:last-child { border-right: 0; }
+.lifecycle .phase { font-family: var(--f-display); font-weight: 800; font-size: 1.1rem; }
+
+/* ---- wireframes ---- */
+.wf-label { font-family: var(--f-mono); font-size: .72rem; color: var(--muted); letter-spacing: .05em; text-transform: uppercase; }
+.frame { background: var(--wf); border: 1px solid var(--wf-2); border-radius: 12px; padding: 14px; overflow-x: auto; }
+.desk { min-width: 760px; display: grid; gap: 10px; }
+.wbox { background: var(--surface); border: 1px solid var(--wf-2); border-radius: 8px; padding: 10px 12px; display: grid; gap: 6px; align-content: start; font-size: .8rem; min-width: 0; }
+.wbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.wtitle { font-family: var(--f-display); font-weight: 700; font-size: .95rem; }
+.btn { font-size: .72rem; border: 1px solid var(--wf-2); border-radius: 6px; padding: 3px 8px; background: var(--surface); white-space: nowrap; }
+.btn.pri { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.big { font-family: var(--f-display); font-weight: 800; font-size: 1.45rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.lbl { font-family: var(--f-mono); font-size: .62rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.track { height: 6px; background: var(--wf); border-radius: 99px; position: relative; overflow: visible; }
+.track > i { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: var(--info); }
+.track > b { position: absolute; top: -3px; width: 2px; height: 12px; background: var(--ink); }
+.chip { display: inline-block; font-size: .66rem; padding: 1px 7px; border-radius: 99px; font-weight: 600; white-space: nowrap; }
+.chip.bad { background: var(--bad-soft); color: var(--bad); } .chip.warn { background: var(--warn-soft); color: var(--warn); }
+.chip.ok { background: var(--ok-soft); color: var(--ok); } .chip.info { background: var(--info-soft); color: var(--info); }
+.row { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.attn { display: grid; gap: 6px; }
+.attn > div { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; border-left: 3px solid var(--bad); padding-left: 8px; }
+.attn > div.w { border-left-color: var(--warn); }
+.g2 { display: grid; grid-template-columns: 1.3fr 1fr; gap: 10px; }
+.g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.dots { display: inline-flex; align-items: center; gap: 0; }
+.dots i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--wf-2); background: var(--surface); display: block; }
+.dots i.d { background: var(--ok); border-color: var(--ok); } .dots i.h { background: var(--warn-soft); border-color: var(--warn); }
+.dots i.l { background: var(--bad); border-color: var(--bad); }
+.dots s { width: 10px; height: 2px; background: var(--wf-2); display: block; }
+.phones { display: flex; flex-wrap: wrap; gap: 18px; }
+.phone { width: 290px; max-width: 100%; background: var(--surface); border: 1px solid var(--wf-2); border-radius: 26px; padding: 14px 12px 10px; display: grid; gap: 8px; align-content: start; font-size: .78rem; }
+.notch { width: 70px; height: 6px; border-radius: 99px; background: var(--wf-2); margin: 0 auto 4px; }
+.tabbar { display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; font-size: .62rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; margin-top: 4px; }
+.tabbar b { color: var(--ink); }
+.card { border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; display: grid; gap: 5px; }
+.sheet { border-top: 1px solid var(--line); border-radius: 14px 14px 0 0; background: var(--wf); padding: 10px; display: grid; gap: 6px; }
+.field { background: var(--surface); border: 1px solid var(--wf-2); border-radius: 6px; padding: 5px 8px; color: var(--muted); }
+.thumb { aspect-ratio: 5/3; max-width: 100%; border-radius: 6px; background: repeating-linear-gradient(135deg, var(--wf) 0 8px, var(--wf-2) 8px 9px); }
+.slides { display: grid; grid-template-columns: 210px 1fr; gap: 10px; }
+.slide-list { display: grid; gap: 4px; }
+.slide-list label { display: flex; gap: 6px; align-items: center; padding: 3px 4px; border-radius: 4px; }
+.slide-list label.on { background: var(--accent-soft); }
+.slide-prev { aspect-ratio: 16/9; max-width: 100%; border-radius: 8px; background: var(--ink); color: var(--surface); padding: 16px; display: grid; align-content: space-between; }
+.slide-prev .big { color: var(--accent); }
+.bars { display: grid; gap: 6px; }
+.bars .row span:first-child { width: 90px; flex: none; }
+.bars .track { flex: 1; }
+footer { border-top: 1px solid var(--line); margin-top: 40px; padding-top: 18px; font-size: .82rem; color: var(--muted); }
+@media (max-width: 640px) { .slides { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<div class="wrap">
+<header class="doc">
+  <span class="eyebrow">Product Requirements · Draft v0.1 untuk diskusi</span>
+  <h1>Event Readiness &amp; Report System<br>Summarecon Mall Serpong</h1>
+  <p class="muted">Satu sistem untuk tim Event &amp; Promotion: dari persiapan item, persetujuan design, kendali anggaran, sampai Event Report siap presentasi. Event pertama yang dipakai: CNY &amp; Ramadan 2027 "Splendor of Harmony".</p>
+  <div class="meta"><span>Tanggal <b>29 Nov 2026</b></span><span>Status <b>Untuk review Head</b></span><span>Pengguna <b>11 orang, iOS &amp; Android</b></span></div>
+</header>
+
+<nav class="toc" aria-label="Daftar isi">
+  <a href="#masalah">Masalah &amp; tujuan</a><a href="#peran">Peran &amp; akses</a><a href="#siklus">Siklus &amp; modul</a>
+  <a href="#hitung">Aturan hitung</a><a href="#alur">Alur kunci</a><a href="#wireframe">Wireframe</a>
+  <a href="#rilis">Lingkup rilis</a><a href="#teknis">Teknis</a><a href="#terbuka">Keputusan terbuka</a>
+</nav>
+
+<section id="masalah">
+  <header><span class="eyebrow">Masalah &amp; tujuan</span><h2>Kenapa sistem ini dibuat</h2></header>
+  <div class="cols">
+    <div class="panel"><h3>Revisi design</h3><p class="muted">Feedback tersebar di WA, versi tidak jelas, tidak ada yang tahu aset mana yang macet di revisi.</p></div>
+    <div class="panel"><h3>Koordinasi tim &amp; atasan</h3><p class="muted">Progres ada di Excel, PPT, dan grup WA terpisah. Atasan tidak melihat angka yang sama dengan tim.</p></div>
+    <div class="panel"><h3>Rem anggaran</h3><p class="muted">Realisasi baru terlihat di akhir. Contoh nyata: Artist Performance Rp64 jt dari anggaran Rp35 jt, dan rumus total di sheet Realization tidak ikut menjumlahkannya.</p></div>
+  </div>
+  <div class="callout">
+    <b>Tujuan</b>
+    <p>Satu sumber data untuk persiapan, pelaksanaan, dan laporan. Tim cukup update dari HP; atasan dan Finance menerima laporan tanpa perlu login.</p>
+  </div>
+  <div class="cols">
+    <div class="panel"><span class="lbl">Ukuran keberhasilan</span><ul>
+      <li>Setiap PIC update item minimal sekali seminggu</li>
+      <li>Item lewat tanggal rencana terlihat di hari yang sama</li>
+      <li>Jumlah revisi per aset design tercatat</li>
+      <li>Draf Event Report terbentuk dari data, tanpa menyalin manual dari Excel</li>
+    </ul></div>
+    <div class="panel"><span class="lbl">Di luar lingkup (sudah diputuskan)</span><ul>
+      <li>Persetujuan perubahan anggaran</li>
+      <li>Ketergantungan antar-item</li>
+      <li>Foto bukti pemasangan &amp; QR code</li>
+      <li>Akses vendor (diwakili staff)</li>
+      <li>Integrasi sistem SIPP/SPL internal</li>
+    </ul></div>
+  </div>
+</section>
+
+<section id="peran">
+  <header><span class="eyebrow">Peran &amp; akses</span><h2>Enam peran login, dua penerima laporan</h2>
+  <p class="muted">Pembagian kewenangan di bawah adalah usulan awal. Kolom yang ditandai <span class="assume">asumsi</span> perlu dikonfirmasi.</p></header>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Kewenangan</th><th class="c">Staff Event</th><th class="c">Staff Design Promotion</th><th class="c">Supervisor Design</th><th class="c">Section Head E&amp;P</th><th class="c">Head of E&amp;P</th><th class="c">Head of Marketing</th></tr></thead>
+    <tbody>
+      <tr><td>Lihat semua data event</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+      <tr><td>Update item yang menjadi PIC (tanggal aktual, catatan, komentar)</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c n">–</td></tr>
+      <tr><td>Tambah / ubah item, PIC, tanggal rencana</td><td class="c n">–</td><td class="c n">–</td><td class="c p">Design</td><td class="c y">✓</td><td class="c y">✓</td><td class="c n">–</td></tr>
+      <tr><td>Setujui tahapan item Talent / Dekorasi / Logistik</td><td class="c n">–</td><td class="c n">–</td><td class="c n">–</td><td class="c y">✓</td><td class="c y">✓</td><td class="c n">–</td></tr>
+      <tr><td>Unggah versi design</td><td class="c n">–</td><td class="c y">✓</td><td class="c y">✓</td><td class="c n">–</td><td class="c n">–</td><td class="c n">–</td></tr>
+      <tr><td>Setujui design (tahap 1 → 2)</td><td class="c n">–</td><td class="c n">–</td><td class="c y">Tahap 1</td><td class="c n">–</td><td class="c y">Final</td><td class="c n">–</td></tr>
+      <tr><td>Input anggaran, PO, realisasi</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c n">–</td></tr>
+      <tr><td>Kunci anggaran awal (baseline)</td><td class="c n">–</td><td class="c n">–</td><td class="c n">–</td><td class="c n">–</td><td class="c y">✓</td><td class="c p">✓ <span class="assume">asumsi</span></td></tr>
+      <tr><td>Impor Excel Operations &amp; Customer Care</td><td class="c y">✓</td><td class="c n">–</td><td class="c n">–</td><td class="c y">✓</td><td class="c y">✓</td><td class="c n">–</td></tr>
+      <tr><td>Pengaturan: pilar, tahapan, bobot, target, kolom</td><td class="c n">–</td><td class="c n">–</td><td class="c n">–</td><td class="c n">–</td><td class="c y">✓</td><td class="c n">–</td></tr>
+      <tr><td>Susun &amp; ekspor Event Report</td><td class="c n">–</td><td class="c n">–</td><td class="c n">–</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+      <tr><td>Setujui laporan final &amp; kirim link ke atasan / Finance</td><td class="c n">–</td><td class="c n">–</td><td class="c n">–</td><td class="c n">–</td><td class="c n">–</td><td class="c p">✓ <span class="assume">asumsi</span></td></tr>
+    </tbody>
+  </table></div>
+  <div class="cols">
+    <div class="panel"><span class="lbl">Tanpa login · Center Director (atasan)</span><p>Link laporan baca-saja yang bisa kedaluwarsa, plus file PPT Event Report. Bagian "Butuh Keputusan" ada di paling atas.</p></div>
+    <div class="panel"><span class="lbl">Tanpa login · Finance &amp; Accounting</span><p>Link tampilan anggaran (anggaran / terikat / realisasi per item) dan ekspor Excel dengan format Budget &amp; Realization yang sekarang, lengkap dengan blok tanda tangan.</p></div>
+  </div>
+  <p class="muted">Peran disimpan sebagai data, bukan ditulis mati di kode, jadi struktur organisasi bisa berubah tanpa perlu membangun ulang.</p>
+</section>
+
+<section id="siklus">
+  <header><span class="eyebrow">Siklus &amp; modul</span><h2>Satu event, tiga fase, satu sumber data</h2></header>
+  <div class="lifecycle">
+    <div><span class="lbl">Fase 1</span><span class="phase">Persiapan</span><p class="muted">Tracker item per pilar, Papan Design, Aset &amp; Media SMS, rem anggaran, jadwal loading.</p></div>
+    <div><span class="lbl">Fase 2</span><span class="phase">Pelaksanaan</span><p class="muted">Impor harian dari Excel: traffic (Operations) dan hasil program (Customer Care). Galeri dokumentasi.</p></div>
+    <div><span class="lbl">Fase 3</span><span class="phase">Laporan</span><p class="muted">Event Report bertema diekspor ke PPTX (bisa dibuka di Canva), Excel untuk Finance, link baca-saja, teks WA.</p></div>
+  </div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Data</th><th>Isi utama</th><th>Asal</th></tr></thead>
+    <tbody>
+      <tr><td><b>Event</b></td><td>Nama, tema, periode, D-Day, lokasi, warna &amp; gambar cover untuk laporan</td><td>Head of E&amp;P</td></tr>
+      <tr><td><b>Pilar</b></td><td>Talent, Dekorasi, Design &amp; Promosi, Logistik. Bisa ditambah, diganti nama, diarsipkan</td><td>Pengaturan</td></tr>
+      <tr><td><b>Template tahapan</b></td><td>Urutan tahap + bobot per pilar (lihat Aturan hitung)</td><td>Pengaturan</td></tr>
+      <tr><td><b>Item</b></td><td>Nama, pilar, PIC, vendor, zona, D-Day, catatan, status, diarsipkan atau tidak</td><td>Section Head / impor sheet</td></tr>
+      <tr><td><b>Tahapan item</b></td><td>Tanggal rencana, tanggal aktual, no. dokumen (SPL/SIPP/PO/SPK), siapa yang menyelesaikan</td><td>PIC</td></tr>
+      <tr><td><b>Anggaran item</b></td><td>Qty × harga satuan = anggaran; nilai terikat (PO/kontrak); realisasi; status bayar</td><td>PIC</td></tr>
+      <tr><td><b>Aset design</b></td><td>Jenis &amp; ukuran (dari katalog Aset &amp; Media SMS), qty, lokasi, versi, jumlah revisi, tenggat</td><td>Staff Design Promotion</td></tr>
+      <tr><td><b>Program</b></td><td>Mekanisme, periode, kuota, target; hasil harian (voucher keluar, nilai transaksi, peserta)</td><td>Impor Excel Customer Care</td></tr>
+      <tr><td><b>Traffic harian</b></td><td>Walk-in, mobil, motor per tanggal, ditambah data tahun lalu untuk perbandingan</td><td>Impor Excel Operations</td></tr>
+      <tr><td><b>Komentar &amp; riwayat</b></td><td>Diskusi per item dengan @mention; catatan siapa mengubah apa dan kapan</td><td>Otomatis</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="hitung">
+  <header><span class="eyebrow">Aturan hitung</span><h2>Setiap persentase bisa dijelaskan</h2>
+  <p class="muted">Semua angka di bawah adalah nilai awal dan bisa diubah oleh Head of E&amp;P di satu halaman Pengaturan. Setiap KPI di layar punya tombol ⓘ yang menampilkan rumus dan angka aslinya.</p></header>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Pilar</th><th>Tahapan dan bobot awal (total 100%)</th></tr></thead>
+    <tbody>
+      <tr><td><b>Talent</b></td><td>SPL 10 · SIPP 15 · Nego 10 · PO/SPK 15 · Kontrak 15 · Rider teknis 10 · Gladi 10 · Tampil 15</td></tr>
+      <tr><td><b>Dekorasi</b></td><td>SPL 10 · SIPP 15 · Nego 10 · PO/SPK 15 · Kontrak 10 · Produksi 15 · Loading/Instalasi 20 · Bongkar 5</td></tr>
+      <tr><td><b>Design &amp; Promosi</b></td><td>Brief 10 · Draft 20 · Revisi 20 · Approval Supervisor 15 · Approval Head 15 · Cetak/Tayang 20</td></tr>
+      <tr><td><b>Logistik</b></td><td>SIPP 25 · PO 25 · Delivery 40 · Selesai 10</td></tr>
+    </tbody>
+  </table></div>
+  <div class="cols">
+    <div class="panel"><span class="lbl">Progres</span><ul>
+      <li><b>Item</b> = jumlah bobot tahapan yang tanggal aktualnya terisi</li>
+      <li><b>Pilar</b> = rata-rata progres item aktif (item yang diarsipkan tidak dihitung)</li>
+      <li><b>Keseluruhan</b> = Σ bobot pilar × progres pilar. Awal: Talent 30, Dekorasi 30, Design 25, Logistik 15</li>
+    </ul></div>
+    <div class="panel"><span class="lbl">Target menurut waktu</span><ul>
+      <li>Titik target awal: H-60 = 30%, H-30 = 70%, H-14 = 90%, H-1 = 100%</li>
+      <li>Di antara dua titik, target naik lurus</li>
+      <li>Contoh hari ini (H-53): target ≈ 39%, aktual 10%, berarti <b>tertinggal 29 poin</b></li>
+    </ul></div>
+    <div class="panel"><span class="lbl">Status otomatis</span><ul>
+      <li><span class="chip ok">Selesai</span> semua tahapan terisi</li>
+      <li><span class="chip bad">Terlambat</span> tanggal rencana lewat, aktual kosong</li>
+      <li><span class="chip warn">Segera</span> tanggal rencana dalam 3 hari</li>
+      <li><span class="chip info">Berjalan</span> selain kondisi di atas</li>
+      <li>Manual: <b>Blocked</b> (wajib alasan), <b>Waiting Approval</b> (saat PIC mengajukan)</li>
+    </ul></div>
+    <div class="panel"><span class="lbl">Rem anggaran (hanya di layar)</span><ul>
+      <li><b>Terpakai</b> = nilai terbesar antara Terikat dan Realisasi</li>
+      <li>Di bawah 80% netral; 80–100% <span class="chip warn">kuning</span>; di atas 100% <span class="chip bad">merah</span></li>
+      <li>Saat input PO atau realisasi, tampil sisa dana pilar setelah transaksi itu</li>
+      <li>Selisih otomatis masuk ke slide anggaran di laporan</li>
+    </ul></div>
+  </div>
+</section>
+
+<section id="alur">
+  <header><span class="eyebrow">Alur kunci</span><h2>Tiga alur yang paling sering dipakai</h2></header>
+  <div class="panel"><h3>Persetujuan design</h3>
+    <div class="flow">
+      <div class="step">Staff Design Promotion<small>unggah versi v1, v2…</small></div><span class="arrow">→</span>
+      <div class="step">Supervisor Design<small>setujui atau minta revisi</small></div><span class="arrow">→</span>
+      <div class="step">Head of E&amp;P<small>persetujuan final</small></div><span class="arrow">→</span>
+      <div class="step">Cetak / Tayang<small>file final terkunci</small></div>
+    </div>
+    <p class="muted">Setiap "minta revisi" menaikkan hitungan revisi dan wajib menyertakan catatan. Feedback menempel di versi yang bersangkutan. Siapa "Head" di langkah ketiga masih perlu dikonfirmasi.</p>
+  </div>
+  <div class="panel"><h3>Impor Excel harian (Operations &amp; Customer Care)</h3>
+    <div class="flow">
+      <div class="step">Unggah file .xlsx<small>dari HP atau laptop</small></div><span class="arrow">→</span>
+      <div class="step">Cocokkan kolom<small>disimpan untuk impor berikutnya</small></div><span class="arrow">→</span>
+      <div class="step">Pratinjau &amp; validasi<small>tanggal ganda, angka kosong/negatif</small></div><span class="arrow">→</span>
+      <div class="step">Simpan<small>grafik &amp; laporan langsung terisi</small></div>
+    </div>
+    <p class="muted">Pencocokan kolom cukup dilakukan sekali per sumber. Untuk perbandingan dengan tahun lalu, data tahun sebelumnya diimpor satu kali.</p>
+  </div>
+  <div class="panel"><h3>Menyusun Event Report</h3>
+    <div class="flow">
+      <div class="step">Pilih slide<small>centang bagian yang ikut</small></div><span class="arrow">→</span>
+      <div class="step">Edit kesimpulan<small>draf dibuat dari angka</small></div><span class="arrow">→</span>
+      <div class="step">Head of Marketing setujui<small><span class="assume">asumsi</span></small></div><span class="arrow">→</span>
+      <div class="step">Ekspor &amp; bagikan<small>PPTX · link · teks WA</small></div>
+    </div>
+    <p class="muted">Urutan slide mengikuti deck "Event Report SMS 19th Anniversary": cover &amp; tema, filosofi, info umum, highlight acara, program belanja &amp; hasil, traffic dibanding tahun lalu, materi &amp; media promosi, <b>ringkasan anggaran (1 slide sederhana)</b>, kesimpulan, penutup. Warna, font, dan gambar cover mengikuti tema event.</p>
+  </div>
+</section>
+
+<section id="wireframe">
+  <header><span class="eyebrow">Wireframe</span><h2>Empat layar utama</h2>
+  <p class="muted">Kerangka tata letak, bukan desain final. Angka memakai data CNY 2027 dari spreadsheet. Item yang bertanda "contoh" hanya ilustrasi.</p></header>
+
+  <span class="wf-label">A · Overview, desktop (Head &amp; Section Head)</span>
+  <div class="frame"><div class="desk">
+    <div class="wbox"><div class="wbar">
+      <div><span class="lbl">CNY 2027 · Splendor of Harmony · 21 Jan – 21 Mar 2027</span><div class="wtitle">Overview</div></div>
+      <div class="row"><span class="btn">Kustomisasi</span><span class="btn">Salin ringkasan WA</span><span class="btn pri">Susun Laporan</span></div>
+    </div></div>
+    <div class="kpis">
+      <div class="wbox"><span class="lbl">Kesiapan ⓘ</span><span class="big">10%</span><div class="track"><i style="width:10%"></i><b style="left:39%"></b></div><span class="chip bad">Target 39% · −29 poin</span></div>
+      <div class="wbox"><span class="lbl">Anggaran ⓘ</span><span class="big">Rp683,5 jt</span><span class="muted mono">Terikat — · Realisasi Rp64 jt</span><span class="chip warn">1 item &gt;100%</span></div>
+      <div class="wbox"><span class="lbl">Item</span><span class="big">0 / 21</span><span class="muted">selesai</span><div class="row"><span class="chip bad">19 terlambat</span><span class="chip info">0 blocked</span></div></div>
+      <div class="wbox"><span class="lbl">Hitung mundur</span><span class="big">H-53</span><span class="muted">Mulai 21 Jan 2027 · loading batch 1</span></div>
+    </div>
+    <div class="g2">
+      <div class="wbox"><div class="row"><b>Perlu Perhatian</b><span class="muted">urut paling mendesak</span></div>
+        <div class="attn">
+          <div><span class="chip bad">Terlambat</span><span>Nego · 7 item Talent, rencana 27 Nov</span><span class="btn">Buka</span></div>
+          <div><span class="chip bad">Anggaran</span><span>Artist Performance Rp64 jt dari Rp35 jt (183%)</span><span class="btn">Buka</span></div>
+          <div class="w"><span class="chip warn">Revisi</span><span>KV Baliho 5×3 · revisi ke-3, tenggat 2 Des (contoh)</span><span class="btn">Buka</span></div>
+          <div class="w"><span class="chip warn">Approval</span><span>2 design menunggu persetujuan Anda (contoh)</span><span class="btn">Buka</span></div>
+        </div>
+      </div>
+      <div class="wbox"><b>Progres per pilar</b><span class="muted">bar = aktual · garis = target hari ini</span>
+        <div class="bars">
+          <div class="row"><span>Talent</span><div class="track"><i style="width:20%"></i><b style="left:39%"></b></div><span class="mono">20%</span></div>
+          <div class="row"><span>Dekorasi</span><div class="track"><i style="width:20%"></i><b style="left:39%"></b></div><span class="mono">20%</span></div>
+          <div class="row"><span>Design</span><div class="track"><i style="width:0%"></i><b style="left:39%"></b></div><span class="mono">0%</span></div>
+          <div class="row"><span>Logistik</span><div class="track"><i style="width:0%"></i><b style="left:39%"></b></div><span class="mono">0%</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="wbox"><b>Delivery Status</b>
+        <div class="bars">
+          <div class="row"><span>SPL Signed</span><div class="track"><i style="width:0%"></i></div><span class="mono">0/8</span></div>
+          <div class="row"><span>SIPP / PO</span><div class="track"><i style="width:100%;background:var(--ok)"></i></div><span class="mono">11/11</span></div>
+          <div class="row"><span>Nego</span><div class="track"><i style="width:0%"></i></div><span class="mono">0/11</span></div>
+          <div class="row"><span>PO / SPK</span><div class="track"><i style="width:0%"></i></div><span class="mono">0/21</span></div>
+          <div class="row"><span>Kontrak</span><div class="track"><i style="width:0%"></i></div><span class="mono">0/21</span></div>
+          <div class="row"><span>Loading</span><div class="track"><i style="width:0%"></i></div><span class="mono">0/11</span></div>
+        </div>
+      </div>
+      <div class="wbox"><b>Anggaran per pilar</b>
+        <div class="bars">
+          <div class="row"><span>Talent</span><div class="track"><i style="width:20%;background:var(--warn)"></i></div><span class="mono">64/321 jt</span></div>
+          <div class="row"><span>Dekorasi</span><div class="track"><i style="width:0%"></i></div><span class="mono">0/285,5 jt</span></div>
+          <div class="row"><span>Promosi</span><div class="track"><i style="width:0%"></i></div><span class="mono">0/37 jt</span></div>
+          <div class="row"><span>Logistik</span><div class="track"><i style="width:0%"></i></div><span class="mono">0/40 jt</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="wbox"><div class="row"><b>Jadwal Loading &amp; Delivery</b><span class="muted">selalu di bagian paling bawah</span></div>
+      <div class="g3">
+        <div class="card"><span class="lbl">Batch 1 · 21 Jan 27</span><b>Dekorasi utama</b><span class="muted">Stage, Sticker Lobby, Pilar Broadway</span></div>
+        <div class="card"><span class="lbl">Batch 2 · 23 Jan 27</span><b>Talent</b><span class="muted">7 pengisi acara</span></div>
+        <div class="card"><span class="lbl">Batch 3 · 5 Feb 27</span><b>Special installation</b><span class="muted">Animatronic Goat</span></div>
+      </div>
+    </div>
+  </div></div>
+
+  <span class="wf-label">B · Tracker &amp; C · Papan Design, HP (semua staff)</span>
+  <div class="frame"><div class="phones">
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="row"><b class="wtitle">Tracker</b><span class="btn">Filter</span></div>
+      <div class="row" style="flex-wrap:wrap;justify-content:flex-start;gap:4px"><span class="chip info">Milik saya</span><span class="chip">Talent</span><span class="chip">Terlambat</span></div>
+      <div class="card"><div class="row"><b>Barongsai (Tonggak, Lantai &amp; Meja)</b><span class="chip bad">Terlambat</span></div>
+        <span class="muted">Talent · PIC staff event · D-Day 23 Jan</span>
+        <div class="row"><span class="dots"><i class="d"></i><s></s><i class="d"></i><s></s><i class="l"></i><s></s><i></i><s></s><i></i><s></s><i></i></span><span class="mono">25%</span></div>
+        <span>Nego: rencana 27 Nov · belum ada aktual</span>
+        <div class="row"><span class="btn pri">Tandai selesai</span><span class="btn">Detail</span></div>
+      </div>
+      <div class="card"><div class="row"><b>Animatronic Goat</b><span class="chip info">Berjalan</span></div>
+        <span class="muted">Dekorasi · Rp160 jt · loading 5 Feb</span>
+        <div class="row"><span class="dots"><i class="d"></i><s></s><i class="d"></i><s></s><i class="h"></i><s></s><i></i><s></s><i></i><s></s><i></i></span><span class="mono">25%</span></div>
+      </div>
+      <div class="sheet"><b>Tandai selesai: Nego</b>
+        <div class="field">Tanggal aktual: 29 Nov 2026</div>
+        <div class="field">No. dokumen (opsional)</div>
+        <div class="field">Catatan…</div>
+        <div class="row"><span class="muted">Sisa dana Talent: Rp257 jt</span><span class="btn pri">Simpan</span></div>
+      </div>
+      <div class="tabbar"><b>Overview</b><b style="color:var(--accent-ink)">Tracker</b><span>Design</span><span>Lainnya</span></div>
+    </div>
+
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="row"><b class="wtitle">Papan Design</b><span class="btn">+ Aset</span></div>
+      <div class="row" style="flex-wrap:wrap;justify-content:flex-start;gap:4px"><span class="chip">Brief 3</span><span class="chip">Draft 4</span><span class="chip warn">Revisi 2</span><span class="chip info">Approval 2</span><span class="chip ok">Final 1</span></div>
+      <div class="card"><div class="thumb"></div>
+        <div class="row"><b>Baliho 5×3 m · Uptown</b><span class="chip warn">Revisi ke-3</span></div>
+        <span class="muted">v3 · tenggat 2 Des · contoh</span>
+        <span>"Logo terlalu kecil, naikkan 20%" — Supervisor Design</span>
+        <div class="row"><span class="btn">Riwayat v1–v3</span><span class="btn pri">Unggah v4</span></div>
+      </div>
+      <div class="card"><div class="row"><b>Railing Banner 70×180 cm</b><span class="chip info">Menunggu Anda</span></div>
+        <span class="muted">10 pcs · v2 · disetujui Supervisor</span>
+        <div class="row"><span class="btn">Minta revisi</span><span class="btn pri">Setujui final</span></div>
+      </div>
+      <div class="tabbar"><span>Overview</span><span>Tracker</span><b style="color:var(--accent-ink)">Design</b><span>Lainnya</span></div>
+    </div>
+  </div></div>
+
+  <span class="wf-label">D · Penyusun Event Report, desktop (Head)</span>
+  <div class="frame"><div class="desk">
+    <div class="wbox"><div class="wbar"><div class="wtitle">Event Report · CNY 2027</div>
+      <div class="row"><span class="btn">Tema: merah-emas</span><span class="btn">Salin teks WA</span><span class="btn">Link baca-saja</span><span class="btn pri">Ekspor PPTX</span></div></div></div>
+    <div class="slides">
+      <div class="wbox slide-list">
+        <label class="on">☑ Cover &amp; tema</label><label class="on">☑ Filosofi tema</label><label class="on">☑ Info umum &amp; rangkaian</label>
+        <label class="on">☑ Highlight acara</label><label class="on">☑ Program belanja · hasil</label><label class="on">☑ Traffic vs tahun lalu</label>
+        <label class="on">☑ Materi &amp; media promosi</label><label class="on">☑ Ringkasan anggaran</label><label class="on">☑ Kesimpulan</label>
+        <label>☐ Lampiran mekanisme</label><label class="on">☑ Penutup</label>
+      </div>
+      <div class="wbox">
+        <div class="slide-prev"><span class="lbl" style="color:inherit">Ringkasan anggaran</span>
+          <div class="g3" style="gap:12px">
+            <div><span class="lbl" style="color:inherit">Anggaran</span><div class="big">683,5 jt</div></div>
+            <div><span class="lbl" style="color:inherit">Realisasi</span><div class="big">— jt</div></div>
+            <div><span class="lbl" style="color:inherit">Selisih</span><div class="big">— jt</div></div>
+          </div>
+          <span style="font-size:.72rem;opacity:.8">Per pilar: Talent · Dekorasi · Promosi · Logistik · pendapatan booth Rp165 jt</span>
+        </div>
+        <span class="muted">Kesimpulan: draf dibuat otomatis dari angka traffic, program, dan anggaran, lalu bisa diedit sebelum diekspor.</span>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<section id="rilis">
+  <header><span class="eyebrow">Lingkup rilis</span><h2>Bertahap, mulai dari yang paling sering dipakai</h2></header>
+  <div class="cols">
+    <div class="panel"><span class="lbl">Rilis 1 · MVP</span><ul>
+      <li>Login 6 peran, link baca-saja</li>
+      <li>Tracker item per pilar, status otomatis, arsip, kustomisasi kolom</li>
+      <li>Overview + Perlu Perhatian + Jadwal Loading</li>
+      <li>Papan Design dengan versi &amp; persetujuan 2 tahap</li>
+      <li>Rem anggaran (anggaran / terikat / realisasi)</li>
+      <li>Komentar &amp; @mention</li>
+      <li>Pengaturan bobot &amp; target dengan penjelasan ⓘ</li>
+      <li>Impor dari spreadsheet Budget &amp; Checklist yang ada</li>
+    </ul></div>
+    <div class="panel"><span class="lbl">Rilis 2</span><ul>
+      <li>Modul Program &amp; Hasil (impor Excel Customer Care)</li>
+      <li>Modul Traffic (impor Excel Operations, banding tahun lalu)</li>
+      <li>Galeri dokumentasi</li>
+      <li>Penyusun Event Report → PPTX bertema</li>
+      <li>Ekspor Excel Budget &amp; Realization, teks WA</li>
+      <li>Katalog Aset &amp; Media SMS</li>
+    </ul></div>
+    <div class="panel"><span class="lbl">Nanti</span><ul>
+      <li>Mode hari-H (run-down, check-in talent)</li>
+      <li>Perbandingan antar tahun per item</li>
+      <li>Template event yang bisa dipakai ulang</li>
+    </ul></div>
+  </div>
+</section>
+
+<section id="teknis">
+  <header><span class="eyebrow">Teknis</span><h2>Usulan teknologi</h2></header>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Kebutuhan</th><th>Usulan</th><th>Alasan</th></tr></thead>
+    <tbody>
+      <tr><td>Aplikasi</td><td>Next.js, dipasang sebagai PWA</td><td>Satu aplikasi untuk HP dan desktop, bisa ditambahkan ke layar utama tanpa App Store</td></tr>
+      <tr><td>Data, login, file</td><td>Supabase (Postgres + Auth + Storage)</td><td>Hak akses per baris untuk 6 peran, data langsung ter-update untuk semua pengguna</td></tr>
+      <tr><td>Hosting</td><td>Vercel</td><td>Deploy otomatis, gratis untuk skala 11 pengguna</td></tr>
+      <tr><td>Impor/ekspor Excel</td><td>SheetJS</td><td>Membaca file Operations dan Customer Care, menulis format Budget &amp; Realization</td></tr>
+      <tr><td>Ekspor laporan</td><td>PptxGenJS</td><td>Menghasilkan .pptx bertema yang bisa diimpor ke Canva</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="terbuka">
+  <header><span class="eyebrow">Keputusan terbuka</span><h2>Perlu dijawab sebelum mulai membangun</h2></header>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Pertanyaan</th><th>Usulan sementara</th></tr></thead>
+    <tbody>
+      <tr><td>Persetujuan final design oleh Head of E&amp;P atau Section Head E&amp;P?</td><td>Head of E&amp;P</td></tr>
+      <tr><td>Apakah Section Head E&amp;P ikut menyetujui design?</td><td>Tidak, cukup memantau</td></tr>
+      <tr><td>Peran Head of Marketing: memantau + menyetujui laporan final + mengunci anggaran awal?</td><td>Ya untuk ketiganya</td></tr>
+      <tr><td>Staff Event boleh mengimpor Excel Operations &amp; Customer Care?</td><td>Ya, Section Head bisa membatalkan impor</td></tr>
+      <tr><td>Contoh file Excel dari Operations dan Customer Care</td><td>Dibutuhkan satu contoh masing-masing untuk pencocokan kolom</td></tr>
+      <tr><td>CNY dan Ramadan dipisah sebagai dua event, atau satu event dengan dua sub-program?</td><td>Satu event "Splendor of Harmony" dengan dua sub-program, karena laporannya satu</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<footer>Draft v0.1 · disusun dari spreadsheet "Budget CNY &amp; Ramadan 2027", prototipe Event Readiness Tracker, dan deck Event Report SMS 19th Anniversary.</footer>
+</div>
